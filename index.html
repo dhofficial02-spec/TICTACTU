@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffd6e8">
+<title>Dilah & Resti 💗</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Trebuchet MS', sans-serif;
+  background: linear-gradient(135deg,#ffd6e8,#fff1f7,#ffc5df);
+  color: #b43d75;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  background: rgba(255,255,255,.92);
+  border: 2px solid white;
+  border-radius: 28px;
+  padding: 24px 18px;
+  text-align: center;
+  box-shadow: 0 15px 40px #d879a755;
+}
+
+.heart {
+  font-size: 42px;
+  animation: beat 1.2s infinite;
+}
+
+@keyframes beat {
+  50% { transform: scale(1.15); }
+}
+
+h1 {
+  color: #e34f91;
+  margin: 8px 0;
+  font-size: 27px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #bd83a0;
+  margin-bottom: 20px;
+}
+
+.panel {
+  background: #fff0f7;
+  border-radius: 17px;
+  padding: 16px;
+  margin-bottom: 15px;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.action {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  background: #e96ca5;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 9px;
+  box-shadow: 0 4px 0 #d4558e;
+}
+
+.action:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.secondary {
+  background: #f9c4dc;
+  color: #a83e70;
+  box-shadow: 0 4px 0 #e9a7c5;
+}
+
+input {
+  width: 100%;
+  border: 2px solid #f5c0d8;
+  border-radius: 13px;
+  padding: 13px;
+  text-align: center;
+  font-size: 16px;
+  outline: none;
+  color: #a83e70;
+  margin-top: 10px;
+  background: white;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.players {
+  display: flex;
+  gap: 10px;
+  margin: 17px 0;
+}
+
+.player {
+  flex: 1;
+  background: #fff0f7;
+  padding: 13px 5px;
+  border-radius: 15px;
+  border: 2px solid transparent;
+}
+
+.player.active {
+  border-color: #ed6ba5;
+  background: #ffe0ed;
+}
+
+.player b {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.player small {
+  color: #bd83a0;
+}
+
+.status {
+  background: #fff0f7;
+  border-radius: 14px;
+  padding: 14px 8px;
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  background: #ffe3ef;
+  border: 0;
+  border-radius: 17px;
+  font-size: 43px;
+  font-weight: bold;
+  color: #e45d99;
+  box-shadow: 0 4px 0 #efb4d0;
+}
+
+.cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.room {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: #a83e70;
+}
+
+.footer {
+  color: #c48aa6;
+  font-size: 11px;
+  margin-top: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="heart">💗</div>
+  <h1>Dilah & Resti</h1>
+  <p class="subtitle">Our Little Game Together ✨</p>
+
+  <section id="lobby">
+
+    <div class="panel">
+      <h3>Welcome to our game!</h3>
+      <p style="font-size:13px;margin-top:8px">
+        Main bersama orang tersayang 💕
+      </p>
+    </div>
+
+    <button class="action" id="createBtn">
+      💗 BUAT ROOM BARU
+    </button>
+
+    <p style="margin:15px">— ATAU —</p>
+
+    <input id="roomInput"
+      placeholder="Masukkan kode room"
+      maxlength="6">
+
+    <button class="action secondary" id="joinBtn">
+      💌 GABUNG ROOM
+    </button>
+
+  </section>
+
+  <section id="game" class="hidden">
+
+    <div class="panel room">
+      KODE ROOM:
+      <h2 id="roomCode"></h2>
+      <button class="action secondary" id="copyBtn">
+        🔗 SALIN LINK UNDANGAN
+      </button>
+      <p id="shareText" style="margin-top:8px"></p>
+    </div>
+
+    <div class="players">
+
+      <div class="player" id="playerX">
+        <b>Dilah 💗</b>
+        <small>PLAYER X</small>
+      </div>
+
+      <div class="player" id="playerO">
+        <b>Resti 💕</b>
+        <small>PLAYER O</small>
+      </div>
+
+    </div>
+
+    <div class="status" id="status">
+      Menunggu pemain...
+    </div>
+
+    <div class="board">
+      <button class="cell" data-index="0"></button>
+      <button class="cell" data-index="1"></button>
+      <button class="cell" data-index="2"></button>
+      <button class="cell" data-index="3"></button>
+      <button class="cell" data-index="4"></button>
+      <button class="cell" data-index="5"></button>
+      <button class="cell" data-index="6"></button>
+      <button class="cell" data-index="7"></button>
+      <button class="cell" data-index="8"></button>
+    </div>
+
+    <button class="action" id="restartBtn">
+      🔄 MAIN LAGI
+    </button>
+
+    <button class="action secondary" id="leaveBtn">
+      KELUAR ROOM
+    </button>
+
+  </section>
+
+  <div class="footer">
+    Made with love 💗 Dilah & Resti
+  </div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInAnonymously
+} from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue,
+  runTransaction
+} from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+// FIREBASE CONFIG
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCrdP0jJgp9WVCxIlTme1CjA9Dd9Zoq2eA",
+  authDomain: "dilah-937c4.firebaseapp.com",
+  databaseURL: "https://dilah-937c4-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "dilah-937c4",
+  storageBucket: "dilah-937c4.firebasestorage.app",
+  messagingSenderId: "530554584768",
+  appId: "1:530554584768:web:9898dfb48717bfc5cbf725",
+  measurementId: "G-MWTKV6TRM7"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+let uid = null;
+let roomId = null;
+let symbol = null;
+let roomData = null;
+let unsubscribe = null;
+
+const $ = id => document.getElementById(id);
+const cells = document.querySelectorAll(".cell");
+
+function code() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const values = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(values, n => chars[n % chars.length]).join("");
+}
+
+function roomRef() {
+  return ref(db, "rooms/" + roomId);
+}
+
+function winner(board) {
+  const lines = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  for (const [a,b,c] of lines) {
+    if (board[a] && board[a] === board[b] &&
+        board[b] === board[c]) return board[a];
+  }
+
+  return null;
+}
+
+async function createRoom() {
+  const id = code();
+
+  const result = await runTransaction(ref(db,"rooms/"+id), current => {
+    if (current !== null) return;
+
+    return {
+      players: { X: uid, O: null },
+      board: Array(9).fill(""),
+      turn: "X",
+      winner: null,
+      draw: false
+    };
+  });
+
+  if (!result.committed) {
+    alert("Gagal membuat room. Coba lagi.");
+    return;
+  }
+
+  enterRoom(id,"X");
+}
+
+async function joinRoom(id) {
+  id = id.toUpperCase().trim();
+
+  if (!/^[A-Z2-9]{6}$/.test(id)) {
+    alert("Kode room tidak valid.");
+    return;
+  }
+
+  const result = await runTransaction(ref(db,"rooms/"+id), current => {
+    if (!current) return;
+
+    if (current.players.X === uid ||
+        current.players.O === uid) return current;
+
+    if (current.players.O !== null) return;
+
+    current.players.O = uid;
+    return current;
+  });
+
+  if (!result.committed) {
+    alert("Room tidak ada atau sudah penuh.");
+    return;
+  }
+
+  const data = result.snapshot.val();
+  enterRoom(id, data.players.X === uid ? "X" : "O");
+}
+
+function enterRoom(id, playerSymbol) {
+  if (unsubscribe) unsubscribe();
+
+  roomId = id;
+  symbol = playerSymbol;
+
+  $("lobby").classList.add("hidden");
+  $("game").classList.remove("hidden");
+
+  $("roomCode").textContent = id;
+
+  const link = location.origin + location.pathname +
+    "?room=" + id;
+
+  $("shareText").textContent = link;
+  history.replaceState({}, "", "?room="+id);
+
+  unsubscribe = onValue(roomRef(), snap => {
+    if (!snap.exists()) {
+      alert("Room tidak tersedia.");
+      leave();
+      return;
+    }
+
+    roomData = snap.val();
+    render();
+  });
+}
+
+function render() {
+  const data = roomData;
+  const board = data.board || Array(9).fill("");
+  const waiting = !data.players.O;
+
+  $("playerX").classList.toggle("active",
+    !waiting && !data.winner && !data.draw && data.turn === "X");
+
+  $("playerO").classList.toggle("active",
+    !waiting && !data.winner && !data.draw && data.turn === "O");
+
+  cells.forEach((cell,i) => {
+    cell.textContent = board[i];
+    cell.disabled = waiting || !!data.winner ||
+      data.draw || !!board[i] ||
+      data.turn !== symbol ||
+      data.players[symbol] !== uid;
+  });
+
+  if (waiting) {
+    $("status").textContent = "💌 Menunggu pemain kedua...";
+  } else if (data.winner) {
+    $("status").textContent =
+      data.winner === "X"
+      ? "🎉 Dilah Menang! 💗"
+      : "🎉 Resti Menang! 💕";
+  } else if (data.draw) {
+    $("status").textContent = "🤝 Hasilnya Seri!";
+  } else {
+    $("status").textContent =
+      data.turn === symbol
+      ? "✨ Giliran kamu!"
+      : "💗 Menunggu lawan...";
+  }
+}
+
+async function move(index) {
+  if (!roomData) return;
+
+  await runTransaction(roomRef(), current => {
+    if (!current ||
+        current.players[symbol] !== uid ||
+        !current.players.O ||
+        current.turn !== symbol ||
+        current.winner || current.draw ||
+        current.board[index]) return;
+
+    current.board[index] = symbol;
+
+    const won = winner(current.board);
+
+    if (won) {
+      current.winner = won;
+    } else if (current.board.every(Boolean)) {
+      current.draw = true;
+    } else {
+      current.turn = symbol === "X" ? "O" : "X";
+    }
+
+    return current;
+  });
+}
+
+async function restart() {
+  await runTransaction(roomRef(), current => {
+    if (!current ||
+        current.players[symbol] !== uid ||
+        !current.players.O) return;
+
+    current.board = Array(9).fill("");
+    current.turn = "X";
+    current.winner = null;
+    current.draw = false;
+
+    return current;
+  });
+}
+
+function leave() {
+  if (unsubscribe) unsubscribe();
+
+  unsubscribe = null;
+  roomId = null;
+  symbol = null;
+  roomData = null;
+
+  $("game").classList.add("hidden");
+  $("lobby").classList.remove("hidden");
+
+  history.replaceState({}, "", location.pathname);
+}
+
+$("createBtn").onclick = createRoom;
+
+$("joinBtn").onclick = () =>
+  joinRoom($("roomInput").value);
+
+$("restartBtn").onclick = restart;
+
+$("leaveBtn").onclick = leave;
+
+cells.forEach(cell => {
+  cell.onclick = () => move(Number(cell.dataset.index));
+});
+
+$("copyBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $("shareText").textContent = "Link berhasil disalin 💗";
+  } catch {
+    $("shareText").textContent = "Salin link dari address bar.";
+  }
+};
+
+async function start() {
+  try {
+    const result = await signInAnonymously(auth);
+    uid = result.user.uid;
+
+    const codeFromURL =
+      new URLSearchParams(location.search).get("room");
+
+    if (codeFromURL) await joinRoom(codeFromURL);
+
+  } catch (error) {
+    console.error(error);
+    alert("Firebase gagal terhubung: " + error.message);
+  }
+}
+
+start();
+
+</script>
+</body>
+</html>
